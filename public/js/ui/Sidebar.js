@@ -4,31 +4,43 @@
  * и за кнопки меню
  * */
 class Sidebar {
-  /**
-   * Запускает initAuthLinks и initToggleButton
-   * */
   static init() {
     this.initAuthLinks();
     this.initToggleButton();
   }
 
-  /**
-   * Отвечает за скрытие/показа боковой колонки:
-   * переключает два класса для body: sidebar-open и sidebar-collapse
-   * при нажатии на кнопку .sidebar-toggle
-   * */
   static initToggleButton() {
-
+    const toggleButton = document.querySelector('.sidebar-toggle');
+    if (toggleButton) {
+      toggleButton.addEventListener('click', () => {
+        document.body.classList.toggle('sidebar-open');
+        document.body.classList.toggle('sidebar-collapse');
+      });
+    }
   }
 
-  /**
-   * При нажатии на кнопку входа, показывает окно входа
-   * (через найденное в App.getModal)
-   * При нажатии на кнопку регастрации показывает окно регистрации
-   * При нажатии на кнопку выхода вызывает User.logout и по успешному
-   * выходу устанавливает App.setState( 'init' )
-   * */
   static initAuthLinks() {
+    document.body.addEventListener('click', (e) => {
+      const loginLink = e.target.closest('.menu-item_login a');
+      const registerLink = e.target.closest('.menu-item_register a');
+      const logoutLink = e.target.closest('.menu-item_logout a');
 
+      if (loginLink) {
+        e.preventDefault();
+        const modal = App.getModal('login');
+        if (modal) modal.open();
+      } else if (registerLink) {
+        e.preventDefault();
+        const modal = App.getModal('register');
+        if (modal) modal.open();
+      } else if (logoutLink) {
+        e.preventDefault();
+        User.logout((err, response) => {
+          if (!err) {
+            App.setState('init');
+          }
+        });
+      }
+    });
   }
 }

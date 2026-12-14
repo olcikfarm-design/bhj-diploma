@@ -7,15 +7,14 @@ const cookieParser = require('cookie-parser');
 const cookieSession = require('cookie-session');
 
 const low = require('lowdb');
-const FileSync = require('lowdb/adapters/FileSync', {
-    serialize: (data) => encrypt(JSON.stringify(data)),
-    deserialize: (data) => JSON.parse(decrypt(data))
-  });
+const FileSync = require('lowdb/adapters/FileSync'); // Убрали лишние аргументы
 const db = low(new FileSync('db.json'));
 if(!db.get('users').value())
     setDefaultUser(db);
 
 const app = express();
+app.use(express.json()); 
+
 app.use(express.static(`${__dirname}/${PUBLIC_PATH}`));
 
 app.use(cookieParser());

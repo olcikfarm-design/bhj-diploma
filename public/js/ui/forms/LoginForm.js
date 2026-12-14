@@ -10,6 +10,36 @@ class LoginForm extends AsyncForm {
    * закрывает окно, в котором находится форма
    * */
   onSubmit(data) {
-
+    User.login(data, (err, response) => {
+      // Разблокируем кнопку отправки
+      const submitButton = this.element.querySelector('button[type="submit"]');
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.classList.remove('btn-disabled');
+      }
+      
+      if (err) {
+        // Если произошла ошибка, показываем её в консоли
+        console.error('Ошибка авторизации:', err);
+        return;
+      }
+      
+      if (response && response.success) {
+        // Сбрасываем форму (очищаем все поля)
+        this.element.reset();
+        
+        // Устанавливаем состояние приложения в 'user-logged'
+        App.setState('user-logged');
+        
+        // Закрываем модальное окно, в котором находится форма
+        const loginModal = App.getModal('login');
+        if (loginModal) {
+          loginModal.close();
+        }
+      } else {
+        // Если сервер вернул ошибку (например, неверный пароль)
+        console.error('Ошибка входа:', response && response.error);
+      }
+    });
   }
 }

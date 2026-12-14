@@ -13,7 +13,12 @@ class AsyncForm {
    * через registerEvents()
    * */
   constructor(element) {
-
+    if (!element) {
+      throw new Error('Не передан элемент формы');
+    }
+    
+    this.element = element;
+    this.registerEvents();
   }
 
   /**
@@ -21,7 +26,10 @@ class AsyncForm {
    * вызывает метод submit()
    * */
   registerEvents() {
-
+    this.element.addEventListener('submit', (e) => {
+      e.preventDefault();
+      this.submit();
+    });
   }
 
   /**
@@ -32,11 +40,22 @@ class AsyncForm {
    * }
    * */
   getData() {
-
+    const formData = new FormData(this.element);
+    const result = {};
+    
+    for (let [name, value] of formData) {
+      result[name] = value;
+    }
+    
+    return result;
   }
 
-  onSubmit(options){
-
+  /**
+   * Метод будет переопределяться в наследниках
+   * (LoginForm, RegisterForm, CreateAccountForm и т.д.)
+   * */
+  onSubmit(options) {
+    // Пустой метод — будет переопределён в дочерних классах
   }
 
   /**
@@ -44,6 +63,14 @@ class AsyncForm {
    * данные, полученные из метода getData()
    * */
   submit() {
-
+    // Блокируем кнопку отправки
+    const submitButton = this.element.querySelector('button[type="submit"]');
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.classList.add('btn-disabled');
+    }
+    
+    const data = this.getData();
+    this.onSubmit(data);
   }
 }
